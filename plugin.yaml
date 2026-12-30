@@ -1,0 +1,7 @@
+id: pocket
+name: 口袋
+version: 0.1.0
+description: 收藏链接和文字：尝试抓取网页正文快照，支持标签、搜索、待看与收藏，数据只保存在本机。
+apiVersion: "1.0.0"
+depends: [tools, web]
+repository: https://github.com/gfdcgjiy/whalelife-plugin-pocket

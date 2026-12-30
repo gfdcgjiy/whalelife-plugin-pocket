@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>口袋</title>
+    <link rel="stylesheet" href="/ui/plugin-base.css" />
+    <link rel="stylesheet" href="/plugins/pocket/app.css" />
+    <script src="/ui/plugin-theme.js"></script>
+  </head>
+  <body>
+    <main class="wl-page wl-page-wide pocket-app">
+      <header class="wl-header">
+        <div>
+          <h1 class="wl-title">口袋</h1>
+          <p class="wl-desc">收藏链接和文字，抓取网页正文快照，留待以后慢慢看。所有内容只保存在本机。</p>
+        </div>
+        <div class="wl-row">
+          <span class="wl-badge" id="countBadge">0 条</span>
+        </div>
+      </header>
+
+      <section class="wl-grid" aria-label="收藏概览">
+        <div class="wl-card wl-stat"><span class="wl-stat-label">全部收藏</span><span class="wl-stat-value" id="statTotal">0</span></div>
+        <div class="wl-card wl-stat"><span class="wl-stat-label">待看</span><span class="wl-stat-value" id="statUnread">0</span></div>
+        <div class="wl-card wl-stat"><span class="wl-stat-label">星标</span><span class="wl-stat-value" id="statFavorite">0</span></div>
+      </section>
+
+      <section class="wl-card wl-stack" aria-label="添加收藏">
+        <div class="wl-row-between pocket-add-head">
+          <h2 class="wl-card-title">收进口袋</h2>
+          <div class="wl-tabs pocket-kind-tabs" role="tablist" aria-label="收藏类型">
+            <button class="wl-tab" id="kindLinkBtn" role="tab" aria-selected="true" type="button">链接</button>
+            <button class="wl-tab" id="kindNoteBtn" role="tab" aria-selected="false" type="button">文字</button>
+          </div>
+        </div>
+
+        <div id="linkFields" class="wl-stack">
+          <div class="wl-field">
+            <label class="wl-label" for="urlInput">网页链接</label>
+            <input class="wl-input" id="urlInput" type="url" inputmode="url" maxlength="2048" placeholder="https://example.com/article" autocomplete="off" />
+          </div>
+        </div>
+        <div id="noteFields" class="wl-stack" hidden>
+          <div class="wl-field">
+            <label class="wl-label" for="textInput">要收藏的文字</label>
+            <textarea class="wl-textarea" id="textInput" rows="4" maxlength="20000" placeholder="记下一段想法、摘录或以后想回看的内容…"></textarea>
+          </div>
+        </div>
+
+        <div class="pocket-form-grid">
+          <div class="wl-field">
+            <label class="wl-label" for="titleInput">标题（可选）</label>
+            <input class="wl-input" id="titleInput" type="text" maxlength="200" placeholder="不填就自动用网页标题或文字开头" autocomplete="off" />
+          </div>
+          <div class="wl-field">
+            <label class="wl-label" for="noteInput">备注（可选）</label>
+            <input class="wl-input" id="noteInput" type="text" maxlength="2000" placeholder="为什么收藏、之后想看哪部分" autocomplete="off" />
+          </div>
+          <div class="wl-field">
+            <label class="wl-label" for="tagsInput">标签（可选）</label>
+            <input class="wl-input" id="tagsInput" type="text" maxlength="200" placeholder="用逗号分隔，如：教程, 动画, 参考" autocomplete="off" />
+          </div>
+        </div>
+        <p class="wl-hint">链接会尝试抓取公开网页的正文快照；抓取失败也会保留原链接。不抓取登录页、本机地址或有访问限制的内容。</p>
+        <p class="wl-alert wl-alert-success" id="notice" role="status" hidden></p>
+        <p class="wl-alert wl-alert-error" id="error" role="alert" hidden></p>
+        <div class="wl-actions">
+          <button class="wl-btn wl-btn-primary" id="saveBtn" type="button">收进口袋</button>
+        </div>
+      </section>
+
+      <section class="wl-split" aria-label="收藏列表与详情">
+        <div class="wl-card wl-stack pocket-list-panel">
+          <div class="wl-row-between">
+            <h2 class="wl-card-title">我的口袋</h2>
+            <div class="wl-row pocket-io">
+              <button class="wl-btn wl-btn-ghost" id="exportBtn" type="button">导出 JSON</button>
+              <label class="wl-btn wl-btn-ghost pocket-file-btn" for="importFile">导入 JSON</label>
+              <input id="importFile" type="file" accept="application/json,.json" hidden />
+            </div>
+          </div>
+
+          <div class="wl-field">
+            <label class="wl-label" for="searchInput">搜索</label>
+            <input class="wl-input" id="searchInput" type="search" maxlength="120" placeholder="搜标题、正文、备注、标签…" autocomplete="off" />
+          </div>
+
+          <div class="pocket-filter-row">
+            <div class="wl-tabs pocket-status-tabs" role="tablist" aria-label="收藏状态">
+              <button class="wl-tab" data-status="all" role="tab" aria-selected="true" type="button">全部</button>
+              <button class="wl-tab" data-status="unread" role="tab" aria-selected="false" type="button">待看</button>
+              <button class="wl-tab" data-status="favorite" role="tab" aria-selected="false" type="button">星标</button>
+              <button class="wl-tab" data-status="read" role="tab" aria-selected="false" type="button">已读</button>
+            </div>
+            <div class="wl-field pocket-tag-field">
+              <label class="wl-label wl-sr-only" for="tagSelect">按标签筛选</label>
+              <select class="wl-select" id="tagSelect">
+                <option value="">全部标签</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="listArea" class="pocket-list" aria-live="polite"></div>
+          <div class="wl-actions">
+            <button class="wl-btn" id="moreBtn" type="button" hidden>加载更多</button>
+          </div>
+        </div>
+
+        <div class="wl-card wl-stack pocket-detail-panel" id="detailPanel">
+          <div class="wl-empty" id="detailEmpty">点左边一条收藏，在这里看正文和修改备注。</div>
+          <div id="detailView" hidden class="wl-stack">
+            <div class="wl-row-between">
+              <h2 class="wl-card-title" id="detailHeading">收藏详情</h2>
+              <span class="wl-badge" id="detailStatusBadge"></span>
+            </div>
+            <div id="detailLinkRow" class="pocket-detail-link-row" hidden>
+              <a class="wl-break" id="detailLink" href="#" target="_blank" rel="noopener noreferrer"></a>
+            </div>
+            <p class="wl-alert wl-alert-warning" id="detailSnapshotWarn" hidden></p>
+            <div class="wl-field">
+              <label class="wl-label" for="editTitle">标题</label>
+              <input class="wl-input" id="editTitle" type="text" maxlength="200" autocomplete="off" />
+            </div>
+            <div class="wl-field">
+              <label class="wl-label" for="editNote">备注</label>
+              <textarea class="wl-textarea" id="editNote" rows="3" maxlength="2000"></textarea>
+            </div>
+            <div class="wl-field">
+              <label class="wl-label" for="editTags">标签</label>
+              <input class="wl-input" id="editTags" type="text" maxlength="200" placeholder="用逗号分隔" autocomplete="off" />
+            </div>
+            <div class="wl-row pocket-checks">
+              <label class="wl-check"><input id="editRead" type="checkbox" /> 已读</label>
+              <label class="wl-check"><input id="editFavorite" type="checkbox" /> 星标收藏</label>
+            </div>
+            <p class="wl-hint" id="detailMeta"></p>
+            <div class="wl-field">
+              <span class="wl-label">正文快照</span>
+              <pre class="pocket-content" id="detailContent"></pre>
+            </div>
+            <div class="wl-actions">
+              <button class="wl-btn wl-btn-primary" id="updateBtn" type="button">保存修改</button>
+              <button class="wl-btn wl-btn-danger" id="deleteBtn" type="button">删除收藏</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script src="/plugins/pocket/app.js"></script>
+  </body>
+</html>
